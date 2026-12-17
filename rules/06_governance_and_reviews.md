@@ -187,6 +187,29 @@ When an autonomous pipeline halts, it is strictly forbidden from emitting a gene
 
 ---
 
+## 📜 Rule 6.8: Branch Lifecycle — Delete After Merge
+
+**Core Mandate**: A branch exists to deliver a change. Once its change has landed on the default branch, the branch is dead weight — delete it. Never let merged branches accumulate.
+
+### 1. Why this is mandatory
+* **A merged branch is a stale copy.** After a squash-merge the commit SHAs differ, so `git cherry` / `git log` cannot tell you it already landed. One project accumulated **104 branches** — 80 were empty shells whose content was already in `main`, 21 were stale copies of the same changes.
+* **Stale branches hide real work.** Unmerged changes become invisible among dozens of already-merged leftovers.
+* **Cheap to delete now, expensive to clean up later.** Deleting after merge costs one command. The 104-branch cleanup needed a full audit of every branch before anything could be removed.
+
+### 2. The rule
+* **Delete the branch as part of the merge.** If the merge tool supports "delete branch after merge", tick it; otherwise run `git branch -d <name>` (or `git push origin --delete <name>`).
+* **Never delete an unmerged branch automatically.** Use `git branch -d` (not `-D`); it refuses when the branch has not been merged into the current HEAD.
+* **For branches landed by squash-merge, prove the content is in `main` first**: compare the files the branch touched against `main` (they may have moved further), or find the squash commit by subject. If a branch's patch cannot be proven to be in `main`, keep the branch.
+* **Record a manifest before bulk deletion**: branch name + last commit SHA, stored in the repo's archive area, so a mistaken deletion can still be restored.
+
+### 3. When a human merges to the default branch
+* The person who clicks merge deletes the source branch in the same step.
+* Where tooling cannot do that, the pre-commit / CI gate warns about branches already merged into the default branch that are older than N days (suggest: 7).
+
+---
+
+---
+
 ## 🚨 Governance Checklist
 
 - [ ] Does the PR explicitly state its Door Type (One-way vs Two-way) and Blast Radius?
